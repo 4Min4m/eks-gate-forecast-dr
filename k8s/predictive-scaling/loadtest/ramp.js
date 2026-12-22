@@ -1,14 +1,13 @@
-// k6 load test with a predictable, repeatable ramp — the exact kind of
-// pattern proactive/predictive scaling is supposed to shine on, since a
-// forecast needs *some* regularity to anticipate.
+// k6 load test with a predictable, repeatable ramp — the kind of recurring
+// pattern a forecast-driven scaler can anticipate.
 //
 // Run from GitHub Codespaces (or anywhere with network access to the
 // internet-facing ALB):
 //   k6 run -e TARGET_URL=https://<your-domain-or-alb-dns>/get ramp.js
 //
-// Run this TWICE with identical parameters — once against the reactive HPA
+// Run twice with identical parameters — once against the reactive HPA
 // baseline, once against the KEDA ScaledObject — and compare the two
-// Grafana screenshots. That comparison, not the script, is the artifact.
+// Grafana captures (see README, "Predictive/proactive autoscaling").
 import http from 'k6/http';
 import { sleep } from 'k6';
 

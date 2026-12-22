@@ -15,7 +15,7 @@ spec:
 ---
 # Scales the httpbin Deployment off the forecast metric the CronJob
 # publishes, instead of off live load — the actual mechanism under test in
-# this POC. targetMetricValue: "1" is a deliberate trick: the CronJob
+# this POC. targetMetricValue: "1" is a design choice: the CronJob
 # already computes a *desired replica count* (not a raw request rate) and
 # publishes that as the metric value, so a target of 1 means "the metric
 # value IS the desired replica count" — KEDA doesn't need its own

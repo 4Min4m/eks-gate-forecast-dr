@@ -9,8 +9,7 @@
 #   3. kubectl delete -f reactive-hpa-baseline.yaml
 #   4. Let Argo CD sync the real ScaledObject (kustomization.yaml) back in.
 #   5. Run the SAME load test again, record Grafana as the "proactive" run.
-#   6. Put both charts side by side — that comparison is the actual
-#      portfolio artifact for this phase, not the YAML itself.
+#   6. Compare the two runs side by side.
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:

@@ -4,11 +4,10 @@ DR proof-of-concept endpoint.
 WHY A LAMBDA INSTEAD OF ADDING A ROUTE TO go-httpbin: go-httpbin is a
 prebuilt third-party image (mccutchen/go-httpbin) with no source in this
 repo to add a custom handler to. Forking and maintaining a custom image just
-for one trivial DR-test endpoint would be a bigger, messier change than the
-"keep the app-layer change minimal" intent of this phase. A tiny Lambda behind its
-own API path is a smaller blast radius, needs no image build/push/ECR step,
-and is trivially deployable to a second region — which is the actual point
-of this exercise.
+for one trivial DR-test endpoint would be a bigger, messier change than
+this needs. A tiny Lambda behind its own API path is a smaller blast radius,
+needs no image build/push/ECR step, and deploys identically to a second
+region.
 
 Behavior:
   GET  /dr-check       -> read the one item, return which region served it

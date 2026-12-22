@@ -351,8 +351,8 @@
       <h2>What it is</h2>
       <p>An EKS platform built the way a small platform team actually runs one: infrastructure
         as code, GitOps delivery, cost-aware autoscaling, and policy enforcement as the tested
-        baseline — then three additions on top, each scoped and labeled honestly as either
-        production-grade or a proof-of-concept.</p>
+        baseline — then three additions on top, each labeled as either tested or a
+        proof-of-concept.</p>
 
       <table class="spec">
         <tr><td>Infrastructure</td><td>Terraform, modular, per-environment state</td><td><span class="badge tested"><span class="dot"></span>tested</span></td></tr>
@@ -431,14 +431,13 @@
 
     <section id="phases">
       <h2>Build log</h2>
-      <p>Every project accretes — this one absorbed a security-gate design from an earlier,
-        separate pipeline project rather than merging two competing delivery systems into one.
-        The full reasoning is in the repo's changelog; here's the shape of it.</p>
+      <p>Built in phases: a tested baseline first, then each addition on top of it, labeled
+        by status. The README in the repository covers the design decisions in detail.</p>
 
       <div class="timeline">
         <div class="t-item done">
           <div class="t-num">0</div>
-          <div class="t-body"><h3>Repo consolidation</h3><p>Absorbed the security-gate concept from a separate CI/CD project — not its CodePipeline stack, which would have competed with Argo CD.</p></div>
+          <div class="t-body"><h3>Platform baseline</h3><p>Terraform, Argo CD, Karpenter and Kyverno — with Argo CD as the only delivery path into the cluster.</p></div>
         </div>
         <div class="t-item done">
           <div class="t-num">1</div>
@@ -458,7 +457,7 @@
         </div>
         <div class="t-item done">
           <div class="t-num">5</div>
-          <div class="t-body"><h3>Documentation</h3><p>This page, the README, and a changelog written phase by phase.</p></div>
+          <div class="t-body"><h3>Documentation</h3><p>This page and the README, written alongside each phase.</p></div>
         </div>
       </div>
     </section>

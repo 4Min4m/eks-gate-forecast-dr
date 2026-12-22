@@ -1,17 +1,8 @@
 # Checkov configuration for this repo's Terraform.
 #
-# Philosophy carried over from the retired aws-devsecops-pipeline project:
-# no blanket suppression. This file holds NO global skips. When Checkov
-# reports a finding:
-#   1. Try to fix it first (most findings are a one-line resource change).
-#   2. If it's a deliberate trade-off for this demo, skip it INLINE on that
-#      one resource — `#checkov:skip=<ID>:<reason>` — so the skip can't
-#      silently cover anything else, and add the production fix to the
-#      table in the README's "Security summary".
-# Do not add a skip you can't explain in an interview.
-#
-# Checkov is pinned in CI (.github/workflows/terraform.yml) so new upstream
-# checks arrive as a deliberate version bump, not a surprise red build.
+# No global skips. Deliberate trade-offs are skipped inline on the specific
+# resource (#checkov:skip=<ID>:<reason>), and each one is listed with its
+# production fix in the README's "Security summary".
 directory:
   - terraform
 framework:

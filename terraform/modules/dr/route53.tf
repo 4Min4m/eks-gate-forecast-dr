@@ -26,10 +26,9 @@ resource "aws_route53_health_check" "primary" {
   type              = "HTTPS"
   resource_path     = "/dr-check"
   failure_threshold = 3  # 3 consecutive failed checks...
-  request_interval  = 10 # ...at 10s each = ~30s to detect. This IS your RTO
-  # lower bound before DNS TTL/client caching are even considered — measure
-  # and record the REAL end-to-end number in the Phase 4 exercise, don't
-  # just quote this config value.
+  request_interval  = 10 # ...at 10s each = ~30s to detect: the RTO lower
+  # bound before DNS TTL and client caching. The reported RTO is the
+  # end-to-end time measured in a test run, not this configured value.
   tags = merge(var.tags, { Name = "${var.name_prefix}-dr-poc-primary-health" })
 }
 
@@ -145,7 +144,7 @@ resource "aws_route53_record" "primary" {
   zone_id         = var.hosted_zone_id
   name            = local.failover_fqdn
   type            = "CNAME"
-  ttl             = 30 # short on purpose — the other half of your real RTO number
+  ttl             = 30 # short TTL: the other part of the end-to-end RTO
   records         = [aws_apigatewayv2_domain_name.primary[0].domain_name_configuration[0].target_domain_name]
   set_identifier  = "primary"
   health_check_id = aws_route53_health_check.primary[0].id
@@ -160,7 +159,7 @@ resource "aws_route53_record" "secondary" {
   zone_id         = var.hosted_zone_id
   name            = local.failover_fqdn
   type            = "CNAME"
-  ttl             = 30 # short on purpose — the other half of your real RTO number
+  ttl             = 30 # short TTL: the other part of the end-to-end RTO
   records         = [aws_apigatewayv2_domain_name.secondary[0].domain_name_configuration[0].target_domain_name]
   set_identifier  = "secondary"
   health_check_id = aws_route53_health_check.secondary[0].id
