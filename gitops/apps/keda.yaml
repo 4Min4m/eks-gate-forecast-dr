@@ -21,7 +21,7 @@ spec:
   source:
     repoURL: https://kedacore.github.io/charts
     chart: keda
-    targetRevision: "2.16.0" # verify & pin with `helm search repo kedacore/keda --versions`
+    targetRevision: "2.16.0" # pinned; list versions with `helm search repo kedacore/keda --versions`
     helm:
       values: |
         # IRSA for the operator's service account (keda/keda-operator — the

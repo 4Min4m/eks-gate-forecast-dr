@@ -27,7 +27,7 @@
   <!-- trigger -->
   <rect class="box" x="24" y="128" width="96" height="58" rx="5"/>
   <text x="72" y="153" class="h" text-anchor="middle">push / PR</text>
-  <text x="72" y="170" class="s" text-anchor="middle">any branch</text>
+  <text x="72" y="170" class="s" text-anchor="middle">main · PRs</text>
   <path class="ea" d="M120,157 H146"/>
 
   <!-- job 1 -->
@@ -65,7 +65,7 @@
     <text x="456" y="98" class="s">terraform fmt</text>
     <text x="456" y="118" class="s">terraform validate</text>
     <text x="456" y="138" class="s">tflint</text>
-    <text x="456" y="158" class="s">tfsec</text>
+    <text x="456" y="158" class="s">unit tests</text>
     <text x="456" y="184" class="k">needs: security-gate</text>
   </g>
   <path class="ea" d="M582,110 H608" opacity=".45"/>

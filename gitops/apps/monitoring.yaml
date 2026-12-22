@@ -14,14 +14,14 @@ spec:
   source:
     repoURL: https://prometheus-community.github.io/helm-charts
     chart: kube-prometheus-stack
-    targetRevision: "65.5.1" # EXAMPLE — verify & pin with `helm search repo prometheus-community/kube-prometheus-stack --versions`
+    targetRevision: "65.5.1" # pinned; list versions with `helm search repo prometheus-community/kube-prometheus-stack --versions`
     helm:
       values: |
         prometheus:
           prometheusSpec:
             retention: 15d
             # Scrape ServiceMonitors/PodMonitors/Rules from ALL namespaces,
-            # not just those labelled with this Helm release. Classic gotcha.
+            # not just those labelled with this Helm release.
             serviceMonitorSelectorNilUsesHelmValues: false
             podMonitorSelectorNilUsesHelmValues: false
             ruleSelectorNilUsesHelmValues: false
@@ -55,7 +55,7 @@ spec:
             storageClassName: gp3
             size: 5Gi
           # Demo uses the chart default login (admin / prom-operator).
-          # CHANGE-ME in production: set grafana.admin.existingSecret.
+          # Production: set grafana.admin.existingSecret instead.
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring

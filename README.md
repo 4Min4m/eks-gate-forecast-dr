@@ -1,6 +1,8 @@
 # EKS Platform — DevSecOps Gates, Predictive Scaling & DR (Terraform + GitOps + Karpenter + Kyverno)
 
-> **Repo:** `eks-gate-forecast-dr`
+[![ci](https://github.com/4Min4m/eks-gate-forecast-dr/actions/workflows/terraform.yml/badge.svg)](https://github.com/4Min4m/eks-gate-forecast-dr/actions/workflows/terraform.yml)
+
+> **Repo:** `eks-gate-forecast-dr` · **Project page:** [4min4m.github.io/eks-gate-forecast-dr](https://4min4m.github.io/eks-gate-forecast-dr/)
 
 A production-grade EKS platform that runs the [go-httpbin](https://github.com/mccutchen/go-httpbin)
 service, built to demonstrate senior-level platform engineering:
@@ -19,39 +21,27 @@ on an internal (VPC-only) ALB.
 
 ---
 
-## Project Evolution
+## Project phases
 
-This repo started as `eks-httpbin-alb` (Terraform + GitOps + Karpenter +
-Kyverno on EKS) and is being extended into a broader platform-engineering
-portfolio piece. short version:
+The repo started as `eks-httpbin-alb` (Terraform + GitOps + Karpenter +
+Kyverno on EKS) and was extended in phases:
 
-- **Absorbed:** the security-gate *concept* (gitleaks, Semgrep, Checkov, `npm
-  audit`, soft-fail vs. enforcing thresholds) from a separate
-  `aws-devsecops-pipeline` project. That project's own CodePipeline /
-  CodeBuild / CodeDeploy / EC2 delivery stack is **not** brought in here — it
-  would duplicate the CD role Argo CD already plays. The original repo is kept
-  as-is/archived, not deleted.
-- **Added (in progress):** a full CI security-gate stage in this repo's own
-  GitHub Actions workflow, a KEDA proactive/predictive autoscaling
-  proof-of-concept, and a DR proof-of-concept (DynamoDB Global Tables + Route 53
-  failover). These are explicitly **working proofs-of-concept, not
-  production-hardened systems**
+- **Baseline:** the platform above, with delivery owned by Argo CD alone —
+  no second CD system alongside it.
+- **Additions:** a blocking CI security gate in GitHub Actions, a KEDA
+  predictive-autoscaling proof-of-concept, and a DR proof-of-concept
+  (DynamoDB Global Tables + Route 53 failover). The last two are
+  **proofs-of-concept, not production-hardened systems**.
 
-> **⚠️ Verification status.** The baseline platform (Terraform + GitOps +
-> Karpenter + Kyverno, everything above the "Project Evolution" line) was
-> previously deployed and tested end-to-end on real AWS infrastructure.
-> For the three additions:
+> **Verification status.** The baseline platform (Terraform + GitOps +
+> Karpenter + Kyverno) was deployed and tested end-to-end on AWS.
 >
-> - **CI security gate** — committed in `.github/workflows/terraform.yml`.
->   gitleaks (full history), Checkov, tflint, `terraform fmt`/`validate`
->   (dev, prod, bootstrap) and the forecaster's unit tests all pass against
->   this code locally; Semgrep runs for the first time in CI.
-> - **KEDA predictive scaling** and the **DR proof-of-concept** — the
->   Terraform validates and the forecasting logic is unit-tested, but
->   neither has been applied to a live AWS account yet. Treat them like a
->   thorough PR from a colleague: read, run, and expect small first-contact
->   fixes (e.g. a KEDA chart value against the version you pin). The
->   recorded load-test comparison and the measured RTO are still to come.
+> - **CI security gate** — `.github/workflows/terraform.yml` runs on every
+>   pull request and every push to `main`.
+> - **KEDA predictive scaling** and **DR** — the Terraform validates and
+>   the forecasting logic is unit-tested in CI; neither has been applied to
+>   a live AWS account yet. The recorded load-test comparison and the
+>   measured RTO are the next milestones.
 
 ## What this demonstrates
 
@@ -166,8 +156,7 @@ k8s/                               # httpbin app (Kustomize, applied by Argo CD)
 └── predictive-scaling/            # forecast.py (+ unit tests) • CronJob • KEDA ScaledObject • k6 load test (Phase 3)
 
 .github/workflows/terraform.yml    # security-gate (gitleaks/semgrep/npm-audit/checkov) → validate (fmt/validate/tflint/tests) → plan
-.checkov.yaml                      # IaC scan config — no blanket suppressions, see file header
-CHANGELOG.md                       # phase-by-phase project history and the decisions behind it
+.checkov.yaml                      # IaC scan config — no global skips (see "Security summary")
 ```
 
 ---
@@ -303,10 +292,10 @@ forecast script resolves the ALB's fixed name to today's ARN via the AWS API
 at every run, rather than hardcoding a value that would go stale on ALB
 recreation.
 
-The actual portfolio artifact isn't the YAML — it's a recorded, side-by-side
-comparison of the same synthetic traffic ramp (`loadtest/ramp.js`) run once
-against a plain reactive HPA (`k8s/predictive-scaling/reactive-hpa-baseline.yaml`)
-and once against the KEDA ScaledObject. With the demo period of 60 minutes:
+The evaluation is a side-by-side comparison of the same synthetic traffic
+ramp (`loadtest/ramp.js`) run once against a plain reactive HPA
+(`k8s/predictive-scaling/reactive-hpa-baseline.yaml`) and once against the
+KEDA ScaledObject. With the demo period of 60 minutes:
 
 1. Delete the ScaledObject, apply the reactive HPA baseline, run the ramp at
    **T**, and record Grafana.
@@ -319,8 +308,8 @@ and once against the KEDA ScaledObject. With the demo period of 60 minutes:
 
 **Framing: DR mechanics demonstrated and tested once, not a
 permanently-running multi-region deployment.** `enable_dr_poc` defaults to
-`false` in `terraform.tfvars` — nothing here costs anything until you flip
-it on to run the test.
+`false` in `terraform.tfvars` — nothing here costs anything until it is
+switched on for a test run.
 
 - **DynamoDB Global Tables** (V2) replicate one small table between a
   primary and secondary region — no Aurora Global Database, no
@@ -329,24 +318,21 @@ it on to run the test.
 - **The app-layer endpoint is a Lambda, not a change to go-httpbin.**
   go-httpbin is a prebuilt third-party image with no source in this repo to
   patch; forking it to add one trivial `/dr-check` route would be a bigger,
-  messier change than the "minimal app-layer change" this phase calls for.
-  A small Lambda behind its own API Gateway HTTP API, deployed identically
-  to both regions, is a smaller blast radius and needs no image
-  build/push/ECR step. This is a deliberate deviation from a literal reading
-  of the plan, worth being able to explain as such.
+  messier change than this phase needs. A small Lambda behind its own API
+  Gateway HTTP API, deployed identically to both regions, is a smaller
+  blast radius and needs no image build/push/ECR step.
 - **Route 53 failover routing** with health checks against each region's
   API Gateway drives the actual failover; a short (30s) TTL keeps DNS
-  propagation from dominating your measured RTO. The failover name
+  propagation from dominating the measured RTO. The failover name
   (`dr-poc.<your-zone>`) is a real API Gateway **custom domain in both
   regions**, each with its own ACM certificate — a plain CNAME to an
   `execute-api` hostname would fail (API Gateway rejects the unknown
   `Host`, and the TLS certificate wouldn't match).
-- Running the real test — breaking the primary health check, measuring
-  detection + failover time, confirming the secondary serves reads/writes
-  against the replicated table, failing back, then tearing the DR resources
-  back down (`enable_dr_poc = false` + apply).
-  The measured RTO number from that run, not this README, is
-  the artifact an interviewer actually wants to hear about.
+- **The test run:** break the primary health check, measure detection +
+  failover time, confirm the secondary serves reads/writes against the
+  replicated table, fail back, then tear the DR resources down
+  (`enable_dr_poc = false` + apply). The RTO reported for this project is
+  the number measured in that run, not the configured bound.
 
 ---
 
@@ -450,8 +436,8 @@ terraform apply -var-file=terraform.tfvars
 - **DR: Lambda instead of modifying go-httpbin.** go-httpbin is a prebuilt
   third-party image with no source here to patch. A Lambda behind its own
   API Gateway HTTP API is a smaller blast radius, deploys identically to a
-  second region with no image build/push/ECR step, and keeps the "minimal
-  app-layer change" intent of the DR POC honest rather than nominal.
+  second region with no image build/push/ECR step, and keeps the
+  application itself untouched.
 - **DR: DynamoDB Global Tables over Aurora Global Database.** Cheaper,
   serverless, and — because Global Tables V2 is a single resource with a
   `replica` block — needs no cross-region provider complexity for the data
@@ -459,7 +445,7 @@ terraform apply -var-file=terraform.tfvars
   regional).
 - **DR: `enable_dr_poc` feature flag, not a separate environment.** Keeps the
   DR resources' lifecycle explicit and reviewable in the same `terraform.tfvars`
-  diff you'd already be looking at, and makes "did we tear this down" a
+  diff as everything else, and makes "did we tear this down" a
   single grep-able line instead of a separate state file to remember exists.
 - **Argo CD seeded with `kubectl`, not `kubernetes_manifest`** — avoids the
   plan-time CRD ordering footgun.
@@ -469,8 +455,8 @@ terraform apply -var-file=terraform.tfvars
   addon) for reproducible builds.
 
 > Chart versions (ALB controller, Argo CD, Karpenter, kube-prometheus-stack,
-> Kyverno, KEDA) are pinned to **example** values — verify against `helm search
-> repo` before applying in your account.
+> Kyverno, KEDA) are pinned explicitly; bump them deliberately after checking
+> `helm search repo <chart> --versions`.
 
 ---
 

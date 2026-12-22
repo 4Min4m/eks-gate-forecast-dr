@@ -1,10 +1,7 @@
-# Predictive/proactive autoscaling POC.
-#
-# EXPLICIT FRAMING (repeated in README): this is a lightweight proactive
-# autoscaling proof-of-concept, not a production ML pipeline. The "forecast"
-# is classical and explainable (current level, recent trend, and the same
-# window one seasonal period ago — see forecast.py), not a trained model — described
-# honestly as such everywhere it's discussed.
+# Predictive/proactive autoscaling proof-of-concept — not a production ML
+# pipeline. The forecast is classical and explainable (current level, recent
+# trend, and the same window one seasonal period ago — see forecast.py),
+# not a trained model.
 #
 # Sync-wave 2: runs after KEDA (wave 1) so the ScaledObject CRD already
 # exists when Argo CD applies it (avoids a first-sync race).

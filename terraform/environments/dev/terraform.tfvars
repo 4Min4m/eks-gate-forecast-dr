@@ -24,11 +24,10 @@ tags = {
   Env       = "dev"
 }
 
-# DR proof-of-concept (Phase 4) — leave enable_dr_poc = false until you're
-# actually running the failover exercise (see README "Disaster recovery"). Flip to
-# true, apply, run the test, record your RTO, then flip back to false and
+# DR proof-of-concept (Phase 4) — off by default. Set true only for a
+# failover test run (see README "Disaster recovery"), then back to false and
 # apply again to tear it all down.
 enable_dr_poc       = false
 dr_secondary_region = "us-west-2"
-dr_hosted_zone_id   = "" # CHANGE-ME: a Route 53 public hosted zone ID you own (optional — see module docs)
+dr_hosted_zone_id   = "" # optional: a Route 53 public hosted zone ID for the failover record
 dr_record_name      = "dr-poc"

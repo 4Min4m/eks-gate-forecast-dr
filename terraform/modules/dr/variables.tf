@@ -3,10 +3,9 @@ variable "enable_dr_poc" {
   default     = false
   description = <<-EOT
     Master switch for the entire DR proof-of-concept. Defaults to false so
-    this never deploys (and never costs anything) by accident. By design,
-    this is meant to be flipped true only for the duration of
-    a real failover test, then flipped back and applied again to tear
-    everything down — not left running.
+    this never deploys (and never costs anything) by accident. It is meant
+    to be true only for the duration of a failover test, then set back and
+    applied again to tear everything down — not left running.
   EOT
 }
 
@@ -28,14 +27,11 @@ variable "hosted_zone_id" {
   type        = string
   default     = ""
   description = <<-EOT
-    Route 53 PUBLIC hosted zone ID you own, used for the failover record.
-    Left blank by default because not everyone has a domain handy for a
-    POC — if blank, DR resources (DynamoDB, Lambda, API Gateways, health
-    checks) still deploy, but the Route 53 failover record is skipped.
-    You can still test failover by watching the two health checks' status
-    directly (see the README's "Disaster recovery" section) without owning a
-    domain, or register a low-cost one and set this before testing the
-    full DNS-level failover.
+    Route 53 PUBLIC hosted zone ID used for the failover record. Optional:
+    if blank, the DR resources (DynamoDB, Lambda, API Gateways, health
+    checks) still deploy but the DNS failover record, custom domains and
+    certificates are skipped, and failover is observed through the two
+    health checks' status instead.
   EOT
 }
 

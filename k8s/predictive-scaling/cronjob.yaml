@@ -8,8 +8,8 @@
 # pinned tags). The public python image has no boto3, so an init container
 # pip-installs a pinned boto3 into a shared emptyDir (--target) and the main
 # container imports it via PYTHONPATH — no writes to the image filesystem,
-# no custom image build/push/ECR step. For anything longer-lived you'd bake
-# a real image instead of installing at run time.
+# no custom image build/push/ECR step. A long-lived workload would use a
+# prebuilt image instead of installing at run time.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -83,7 +83,7 @@ spec:
                 - name: CUSTOM_METRIC_NAME
                   value: "DesiredReplicas"
                 - name: REQUESTS_PER_POD_PER_MINUTE
-                  value: "300" # CHANGE-ME once you've load-tested your own pod capacity
+                  value: "300" # assumed per-pod capacity; tune from load testing
                 - name: MIN_REPLICAS
                   value: "2"
                 - name: MAX_REPLICAS
