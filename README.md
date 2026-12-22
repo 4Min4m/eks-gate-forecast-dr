@@ -1,6 +1,8 @@
 # EKS Platform — DevSecOps Gates, Predictive Scaling & DR (Terraform + GitOps + Karpenter + Kyverno)
 
-> **Repo:** `eks-gate-forecast-dr`
+[![ci](https://github.com/4Min4m/eks-gate-forecast-dr/actions/workflows/terraform.yml/badge.svg)](https://github.com/4Min4m/eks-gate-forecast-dr/actions/workflows/terraform.yml)
+
+> **Repo:** `eks-gate-forecast-dr` · **Project page:** [4min4m.github.io/eks-gate-forecast-dr](https://4min4m.github.io/eks-gate-forecast-dr/)
 
 A production-grade EKS platform that runs the [go-httpbin](https://github.com/mccutchen/go-httpbin)
 service, built to demonstrate senior-level platform engineering:
